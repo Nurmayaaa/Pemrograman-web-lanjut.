@@ -1,0 +1,97 @@
+<HTML>
+<HEAD>
+    <TITLE>Daftar Inventaris Buku</TITLE>
+
+    <link rel="stylesheet" href="jquery.dataTables.min.css"></link>
+    <script src="jquery-3.7.0.min.js"></script> 
+    <script src="jquery.dataTables.min.js"></script>
+</HEAD>
+<BODY>
+
+    <FORM NAME="form_buku">
+        <H1><BR>Memasukkan Data Buku Lewat Keyboard</H1>
+            <PRE>
+                Judul Buku    : <input type="text" size="30" name="judul">
+                Nama Pengarang: <input type="text" size="30" name="pengarang">
+                <input type="hidden" name="nomor_baris">
+            </PRE>
+            <INPUT TYPE="button" value="Simpan" onclick="simpan()">
+            <INPUT TYPE="reset" value="Ulang" onclick="ulang()">
+    </FORM>
+
+    <BR><HR><BR>
+
+    <H1>Data Stok Perpustakaan</H1>
+
+    <TABLE BORDER="1" CELLPADDING="10" CELLSPACING="0" id="table1">
+        <THEAD>
+            <TR>
+                <TH>Judul Buku</TH>
+                <TH>Nama Pengarang</TH>
+                <TH>Aksi</TH>
+            </TR>
+        </THEAD>
+        <TBODY>
+            <TR>
+                <TD>Laskar Pelangi</TD>
+                <TD>Andrea Hirata</TD>
+                <TD>
+                    <BUTTON ONCLICK="edit(this)">Edit</BUTTON>
+                    <BUTTON ONCLICK="hapus(this)">Hapus</BUTTON>
+                </TD>
+            </TR>
+        </TBODY>
+    </TABLE>
+
+    <SCRIPT language="JavaScript">
+        var tabel;
+
+        $(document).ready(function () {
+            tabel = $('#table1').DataTable();
+        });
+
+        function simpan() {
+            var judul_buku = document.form_buku.judul.value;
+            var pengarang_buku = document.form_buku.pengarang.value;
+            var baris_ke = document.form_buku.nomor_baris.value;
+
+            if (baris_ke == "") {
+                // Tambah data
+                tabel.row.add([
+                    judul_buku, 
+                    pengarang_buku, 
+                    '<BUTTON ONCLICK="edit(this)">Edit</BUTTON> <BUTTON ONCLICK="hapus(this)">Hapus</BUTTON>'
+                ]).draw();
+            } else {
+                // Update data
+                tabel.row(baris_ke).data([
+                    judul_buku, 
+                    pengarang_buku, 
+                    '<BUTTON ONCLICK="edit(this)">Edit</BUTTON> <BUTTON ONCLICK="hapus(this)">Hapus</BUTTON>'
+                ]).draw();
+            }
+            ulang();
+        }
+
+        function edit(tombol) {
+            var baris_tabel = tabel.row($(tombol).parents('tr'));
+            var data_isi = baris_tabel.data();
+
+            document.form_buku.judul.value = data_isi[0];
+            document.form_buku.pengarang.value = data_isi[1];
+            document.form_buku.nomor_baris.value = baris_tabel.index();
+        }
+
+        function hapus(tombol) {
+            tabel.row($(tombol).parents('tr')).remove().draw();
+        }
+
+        function ulang() {
+            document.form_buku.judul.value = "";
+            document.form_buku.pengarang.value = "";
+            document.form_buku.nomor_baris.value = "";
+        }
+    </SCRIPT>
+
+</BODY>
+</HTML>
